@@ -41,6 +41,14 @@ jobs:
           ffmpeg -y -i "A-Sammy-Voiceover-2-33b4da129.MOV" -c:v libx264 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 192k "dist/voiceover-reel-02.mp4"
           ffmpeg -y -i "Sammy Velez Acting Reel.MOV" -c:v libx264 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 192k "dist/acting-reel.mp4"
 
+      - name: Prepare automatic cinematic intro fallback
+        run: |
+          INPUT="sammy-velez-helicopter-searchlights.mp4"
+          ffmpeg -y -i "$INPUT" -frames:v 1 -q:v 3 dist/intro-opening.jpg
+          ffmpeg -y -i "$INPUT" -t 9.35 -vf "fps=15,scale=640:-2:flags=lanczos" -c:v libwebp_anim -quality 78 -loop 1 -an dist/intro-autoplay.webp
+          test -s dist/intro-opening.jpg
+          test -s dist/intro-autoplay.webp
+
       - name: Apply site refinements
         run: |
           python - <<'PY'
